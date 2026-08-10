@@ -1,0 +1,62 @@
+{
+  "mmbench_dev": {
+    "friedman_p": 1.1486750527888602e-09,
+    "conditions_used": [
+      "perm0",
+      "perm_rand_0",
+      "perm_rand_1",
+      "perm_rand_2",
+      "perm_rand_3",
+      "perm_rand_4",
+      "perm_rand_5",
+      "perm_rand_6",
+      "perm_rand_7"
+    ],
+    "control_conditions_excluded": [
+      "txt"
+    ],
+    "reference_conditions_excluded": [
+      "circular"
+    ]
+  },
+  "mmmu_val": {
+    "friedman_p": 1.6728436006927208e-09,
+    "conditions_used": [
+      "perm0",
+      "perm_rand_0",
+      "perm_rand_1",
+      "perm_rand_2",
+      "perm_rand_3",
+      "perm_rand_4",
+      "perm_rand_5",
+      "perm_rand_6",
+      "perm_rand_7"
+    ],
+    "control_conditions_excluded": [
+      "txt"
+    ],
+    "reference_conditions_excluded": [
+      "circular"
+    ]
+  },
+  "seedbench": {
+    "friedman_p": 1.7073760921343316e-09,
+    "conditions_used": [
+      "perm0",
+      "perm_rand_0",
+      "perm_rand_1",
+      "perm_rand_2",
+      "perm_rand_3",
+      "perm_rand_4",
+      "perm_rand_5",
+      "perm_rand_6",
+      "perm_rand_7"
+    ],
+    "control_conditions_excluded": [
+      "txt"
+    ],
+    "reference_conditions_excluded": [
+      "circular"
+    ]
+  }
+}

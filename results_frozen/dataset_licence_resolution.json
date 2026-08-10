@@ -1,0 +1,56 @@
+[
+  {
+    "repo": "lmms-lab/MMBench",
+    "licence": "NEED-VERIFY",
+    "resolved_by": null,
+    "attempts": [
+      {
+        "route": "hub cache",
+        "licence": null,
+        "note": "hub cache: snapshot present but no README with a licence"
+      },
+      {
+        "route": "datasets cache",
+        "licence": null,
+        "note": "datasets cache: 1 matching dir(s), none with a licence in a README"
+      },
+      {
+        "route": "Hub API",
+        "licence": null,
+        "note": "Hub API: card declares no licence field"
+      },
+      {
+        "route": "plain HTTPS",
+        "licence": null,
+        "note": "raw README fetched but it declares no licence field"
+      }
+    ]
+  },
+  {
+    "repo": "lmms-lab/SEED-Bench",
+    "licence": "NEED-VERIFY",
+    "resolved_by": null,
+    "attempts": [
+      {
+        "route": "hub cache",
+        "licence": null,
+        "note": "hub cache: snapshot present but no README with a licence"
+      },
+      {
+        "route": "datasets cache",
+        "licence": null,
+        "note": "datasets cache: 1 matching dir(s), none with a licence in a README"
+      },
+      {
+        "route": "Hub API",
+        "licence": null,
+        "note": "Hub API: card declares no licence field"
+      },
+      {
+        "route": "plain HTTPS",
+        "licence": null,
+        "note": "raw README fetched but it declares no licence field"
+      }
+    ]
+  }
+]

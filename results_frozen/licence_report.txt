@@ -1,0 +1,13 @@
+fill_licences.py 2026-07-28.5
+
+asset                                     licence                 source
+llava-hf/llava-v1.6-vicuna-7b-hf          llama2                  model card front matter (README.md)
+llava-hf/llava-v1.6-vicuna-13b-hf         llama2                  model card front matter (README.md)
+Qwen/Qwen2.5-VL-7B-Instruct               apache-2.0              model card front matter (README.md)
+Qwen/Qwen3-VL-8B-Instruct                 apache-2.0              model card front matter (README.md)
+OpenGVLab/InternVL3-8B-hf                 qwen                    model card front matter (README.md)
+OpenGVLab/InternVL3_5-8B-HF               apache-2.0              model card front matter (README.md)
+google/gemma-3-12b-it                     gemma                   model card front matter (README.md)
+MMMU/MMMU                                 apache-2.0              model card front matter (README.md)
+lmms-lab/MMBench                          not declared            card retrieved and carries no licence field (Hub API, plain HTTPS)
+lmms-lab/SEED-Bench                       not declared            card retrieved and carries no licence field (Hub API, plain HTTPS)
