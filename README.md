@@ -8,15 +8,34 @@ needed to re-derive any figure or table; a GPU is needed only to re-run the mode
 ## What is here
 
 ```
+code/runner/        the evaluation itself: prompts, permutations, scoring, shard merging
+code/harness/       model adapters and answer parsing, including the unparsable-answer rule
 code/analysis/      the analysis, including the evidence-alignment score and the statistics
 code/gate/          the review-proofing gate, including check G1
 code/configs/       the run configuration, with the frozen prompt set
 code/data/          the dataset loaders, including the fixed selection seed for SEED-Bench
+code/scripts/       data checks, model fetching, smoke test
 results_frozen/     the frozen aggregates behind every number in the paper
 results_frozen/per_item.csv.gz   one row per presentation of every item (see below)
 raw_items/          the raw per-item JSONL, packed per benchmark
-docs/RESULTS_LOCKED.md           the frozen numbers with their provenance
+docs/               RESULTS_LOCKED.md, the frozen numbers with their provenance
+supplement/         tables and figures that did not fit the 14-page limit
+paper/              the two asset-attribution tables used in the paper
 MANIFEST.json       a SHA-256 for every file, and what was deliberately excluded
+```
+
+Verify the tree against its own manifest:
+
+```bash
+python3 - <<'EOF'
+import json, hashlib, os
+m = json.load(open("MANIFEST.json"))
+bad = [f["path"] for f in m["files"]
+       if not os.path.exists(f["path"])
+       or hashlib.sha256(open(f["path"], 'rb').read()).hexdigest() != f["sha256"]]
+print("files:", m["n_files"], "| failures:", bad or "none")
+EOF
+cd raw_items && sha256sum -c SHA256SUMS
 ```
 
 ## Why the analysis carries condition roles
@@ -28,6 +47,15 @@ statistics. This machinery exists because an earlier version of the analysis dec
 text-only control alongside the permutations, and every routine that iterated conditions
 counted it as one. The runs were correct; the grouping was not. The published numbers are from
 the corrected analysis.
+
+## Item counts on MMMU
+
+The MMMU loader yields 847 multiple-choice items, of which 843 are scored in every unit. Four
+items fail before scoring, deterministically and identically for every model and every
+condition, including the text-only control that loads no image. The worker records a row for
+each failed attempt carrying an `error` field; the analysis drops those rows, and so does
+`per_item.csv.gz`. A raw MMMU file therefore has four more lines than the item count reported
+in the paper. MMBench and SEED-Bench have no such rows.
 
 ## `results_frozen/per_item.csv.gz`
 
@@ -48,12 +76,19 @@ One row per presentation of every item, for every model and benchmark.
 what makes selections comparable across orderings. The evidence-alignment score is the
 fraction of items whose `selected` never changes across all 25 permutation presentations.
 
+### Recomputing EAS from this table
+
+Accuracies recompute exactly. EAS on MMMU will come out about 0.002 higher than the published
+figure, because the published value counts all 847 MMMU item ids while this table carries only
+the 843 that were scored: the four items above are treated by the analysis as never credited,
+and are omitted here. MMBench and SEED-Bench reproduce exactly. The paper states this in a
+footnote to the experimental setup.
+
 ### Two columns that are deliberately absent
 
 The raw run records two further fields per presentation: `pred`, the displayed letter the
 model returned, and `gt`/`gt_orig`, the gold option. Neither is carried in the distilled table,
-because both are recoverable and carrying them would duplicate data that is already published
-here. How to put them back:
+because both are recoverable and carrying them would duplicate data already published here.
 
 **Recovering the gold option (`gt_orig`).** It is a property of the benchmark item, constant
 across every condition and presentation, and it is in the benchmark's own answer key. Either
@@ -70,7 +105,8 @@ with tarfile.open("raw_items/a2_items_mmbench_dev.tar.gz") as tf:
         for line in tf.extractfile(m).read().decode().splitlines():
             if line.strip():
                 r = json.loads(line)
-                gold[r["id"]] = r["gt_orig"]      # same for every condition
+                if "gt_orig" in r:
+                    gold[r["id"]] = r["gt_orig"]      # same for every condition
 
 with gzip.open("results_frozen/per_item.csv.gz", "rt") as fh:
     for row in csv.DictReader(fh):
@@ -100,6 +136,8 @@ with tarfile.open("raw_items/a2_items_mmbench_dev.tar.gz") as tf:
             if not line.strip():
                 continue
             r = json.loads(line)
+            if "error" in r:
+                continue
             rots = r.get("rotations")
             if rots:                                   # circular: one entry per rotation
                 for j, k in enumerate(rots):
@@ -113,12 +151,12 @@ The key is exactly `(model, dataset, condition, seed, presentation, item_id)`, w
 first six columns of the distilled table, so the join is direct.
 
 If you would rather have both columns in the table itself, regenerate it with
-`--full`.
+`python3 code/distil_per_item.py --run-dir <run> --out per_item.csv.gz --full`.
 
 ### Checking the table before trusting it
 
 ```bash
-python3 verify_per_item.py --per-item results_frozen/per_item.csv.gz \
+python3 code/verify_per_item.py --per-item results_frozen/per_item.csv.gz \
     --frozen results_frozen/a2_corrected.json
 ```
 
@@ -129,9 +167,17 @@ disagreement.
 ## `raw_items/`
 
 The unreduced per-item JSONL from the merged run, packed per benchmark, with `SHA256SUMS` and
-`CONTENTS.txt`. These carry the prompts and raw generations as well as the parsed answers.
-Only the merged run is included; the per-chunk and pilot directories held the same units again
-and are not part of the release.
+`CONTENTS.txt`: 567 files, 304.3 MB raw, 15.0 MB packed. These carry the prompts and raw
+generations as well as the parsed answers. Only the merged run is included; the per-chunk and
+pilot directories held the same units again and are not part of the release.
+
+## `supplement/`
+
+Material that did not fit the paper's 14-page limit. The workshop organisers permit it in the
+public release; it is not part of the archival proceedings, and the paper does not rely on it
+for any claim. It holds the setup table, a compact results table, the ranking-stability table,
+the single-order against circular figure, the critical-difference diagrams, and the
+unrestricted MMMU per-position values.
 
 ## Reproducing the paper's numbers
 
@@ -151,4 +197,4 @@ Multimodal LLMs Ground Their Answers in Option Content or in Position?* BEAM wor
 
 ## Licence
 
-MIT
+MIT.
