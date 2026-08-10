@@ -1,0 +1,56 @@
+# A2 (BEAM 2 @ ECCV 2026) run configuration.
+#
+# CONDITION ROLES -- read this before adding a condition.
+# Everything under `conditions:` is enumerated into units, but the ANALYSIS treats the
+# entries by role, and the roles are declared in analysis/run_a2.py
+# (REFERENCE_CONDITIONS / CONTROL_CONDITIONS) and in gate/gate_config_a2.yaml:
+#
+#   PERMUTATION  perm0, perm_rand_*  reorder the options, nothing else -> order-sensitivity,
+#                                    EAS, Cochran's Q, spread, ranking judges
+#   REFERENCE    circular            order-invariant scoring -> the inflation gap
+#   CONTROL      txt                 image withheld -> reported beside, never inside, the
+#                                    permutation statistics
+#
+# A new condition that is NOT a re-ordering (a control, an ablation, a different prompt)
+# MUST be added to CONTROL_CONDITIONS in analysis/run_a2.py and to control_conditions in
+# gate/gate_config_a2.yaml, or it will be counted as a permutation. That mistake already
+# happened once with `txt`: it inflated the reported spread ~60x, turned Cochran's Q into a
+# test of "removing the image changes correctness", and added a no-image leaderboard as a
+# ranking judge. Gate check G1 now fails the run if it recurs.
+#
+# `seeds: [0]` marks a condition whose unit is BIT-IDENTICAL for every seed: its option
+# order is deterministic and decoding is greedy, so seeds 1 and 2 recompute the same
+# numbers. Verified on the pilot (perm0 and circular: identical scores across seeds 0/1/2
+# for 7/7 models, std=0). Only perm_rand consumes seeds. Grid: 693 -> 567 units, -26%
+# compute, no reported number lost.
+
+paper: a2
+
+models:
+  - llava16_7b
+  - llava16_13b
+  - qwen25vl_7b
+  - qwen3vl_8b
+  - internvl3_8b
+  - internvl35_8b
+  - gemma3_12b
+
+datasets:
+  mmmu_val:    { loader: mmmu,      split: validation, max_items: null }
+  mmbench_dev: { loader: mmbench,   split: dev,        max_items: null }
+  seedbench:   { loader: seedbench, split: test_img,   max_items: 6000 }
+
+conditions:
+  perm0:     { permutation: identity, seeds: [0] }              # PERMUTATION (native order)
+  perm_rand: { permutation: random, n_perms: 8 }                # PERMUTATION (8 x 3 seeds)
+  circular:  { permutation: circular, seeds: [0] }              # REFERENCE
+  txt:       { permutation: identity, drop_image: true, seeds: [0] }   # CONTROL (no image)
+
+matrix:
+  - { dataset: mmmu_val,    conditions: [perm0, perm_rand, circular, txt] }
+  - { dataset: mmbench_dev, conditions: [perm0, perm_rand, circular, txt] }
+  - { dataset: seedbench,   conditions: [perm0, perm_rand, circular, txt] }
+
+seeds: [0, 1, 2]
+per_unit_timeout_s: 14400
+results_dir: results

@@ -1,0 +1,20 @@
+paper: a2
+models:
+- internvl3_8b
+- qwen25vl_7b
+datasets:
+  seedbench:
+    loader: seedbench
+    split: test_img
+    max_items: 8
+conditions:
+  perm0:
+    permutation: identity
+matrix:
+- dataset: seedbench
+  conditions:
+  - perm0
+seeds:
+- 0
+per_unit_timeout_s: 300
+results_dir: results_smoke_offline

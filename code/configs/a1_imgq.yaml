@@ -1,0 +1,32 @@
+# A1 — П3 #5: image-axis vs question-axis control (Major 3.5).
+# Adds the BLIND (text-only) condition for VQAv2, paired to the existing VQAv2 clean
+# run (same 4000 items, seed 0). With VizWiz already having clean+blind, this lets the
+# curated->real gap be decomposed into a question/language-prior axis and an image axis.
+paper: a1
+
+models:
+  - llava16_7b
+  - llava16_13b
+  - qwen25vl_7b
+  - qwen3vl_8b
+  - internvl3_8b
+  - internvl35_8b
+  - gemma3_12b
+  - pixtral_12b
+  - idefics3_8b
+
+datasets:
+  vqav2_val:
+    loader: vqav2
+    split: val
+    max_items: 4000      # same as a1_acvr.yaml -> identical items to the clean run (paired)
+
+conditions:
+  blind: { drop_image: true }
+
+matrix:
+  - { dataset: vqav2_val, conditions: [blind] }
+
+seeds: [0]
+per_unit_timeout_s: 14400
+results_dir: results_imgq

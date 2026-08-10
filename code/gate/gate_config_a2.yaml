@@ -1,0 +1,36 @@
+# Review-proofing gate config for A2 (BEAM 2), evidence-alignment framing.
+#
+#   A1 clean final run    -> every unit from a --no-resume pass, nothing skipped or failed
+#   B1 external validity  -> each comparative claim shown on independent public benchmarks
+#   E1 stats present      -> Friedman omnibus + Nemenyi post-hoc were computed and saved
+#   F1 prompt freeze      -> every unit shares ONE frozen prompt-set hash
+#   G1 condition roles    -> the omnibus used PERMUTATIONS ONLY (no control, no reference)
+#
+# Calibration and optimism-gap are not claimed by A2, so those stay off.
+
+require_calibration: false
+require_optimism_gap: false
+require_stats: true
+require_prompt_freeze: true
+require_condition_roles: true
+
+stats_artifacts:
+  - "stats/omnibus.json"     # Friedman omnibus + the conditions it used
+  - "stats/posthoc.json"     # Nemenyi post-hoc + critical difference
+
+# Condition ROLES. Only orderings of the options are permutations. `txt` withholds the
+# image (control) and `circular` is the order-invariant reference; if either appears in the
+# omnibus's declared conditions_used, G1 fails. This is the check that would have caught
+# the contaminated first analysis, where the reported spread was perm0-minus-txt.
+control_conditions: ["txt"]
+reference_conditions: ["circular"]
+
+comparative_claims:
+  - id: "reported_accuracy_not_evidence_consistent"
+    # A content-preserving permutation flips a substantial fraction of answers, and
+    # single-order accuracy sits above order-invariant circular accuracy.
+    independent_datasets: ["mmmu_val", "mmbench_dev", "seedbench"]
+  - id: "evidence_alignment_ranking_holds_across_datasets"
+    # Per-model evidence-alignment ordering is shown on more than one benchmark before
+    # any "A is more evidence-aligned than B".
+    independent_datasets: ["mmmu_val", "mmbench_dev", "seedbench"]

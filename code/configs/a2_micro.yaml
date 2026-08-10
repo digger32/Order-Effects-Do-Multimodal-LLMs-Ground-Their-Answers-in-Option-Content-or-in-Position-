@@ -1,0 +1,23 @@
+# A2 micro timing slice: measure REAL per-item cost before committing the full grid.
+# seedbench (largest n) x {perm0 (single-pass), circular (widest regime), txt (no-image)}
+# x seed0 x 7 models, on a fixed 300-item subset. ~21 units. Read wall_s, extrapolate.
+paper: a2
+models:
+  - llava16_7b
+  - llava16_13b
+  - qwen25vl_7b
+  - qwen3vl_8b
+  - internvl3_8b
+  - internvl35_8b
+  - gemma3_12b
+datasets:
+  seedbench: { loader: seedbench, split: test_img, max_items: 300 }
+conditions:
+  perm0:    { permutation: identity }
+  circular: { permutation: circular }
+  txt:      { permutation: identity, drop_image: true }
+matrix:
+  - { dataset: seedbench, conditions: [perm0, circular, txt] }
+seeds: [0]
+per_unit_timeout_s: 3600
+results_dir: results_micro
