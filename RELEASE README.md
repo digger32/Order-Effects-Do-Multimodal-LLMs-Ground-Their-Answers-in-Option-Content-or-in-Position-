@@ -150,5 +150,4 @@ Multimodal LLMs Ground Their Answers in Option Content or in Position?* BEAM wor
 2026.
 
 ## Licence
-
-TODO: choose one and add the LICENSE file. The paper commits to a permissive licence.
+MIT
